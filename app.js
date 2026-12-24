@@ -12,7 +12,85 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const tk = n => '৳' + Number(n).toLocaleString('bn-BD', {maximumFractionDigits: 2});
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-let user, members = {}, month = ymd(new Date()).slice(0,7), tab = 'home', editing = null, filter = {who:'', type:'', q:''}, seq = 0;
+let user, members = {}, profiles = {}, month = ymd(new Date()).slice(0,7), tab = 'home', editing = null, filter = {who:'', type:'', q:''}, seq = 0;
+
+const bn = n => Number(n).toLocaleString('bn-BD', {useGrouping: false});
+const initial = id => esc([...(members[id] || '?')][0]);
+const avatar = (id, cls = '') => profiles[id]?.avatar
+  ? `<img class="av ${cls}" src="${esc(profiles[id].avatar)}" alt="${esc(members[id])}">`
+  : `<span class="av ${cls}">${initial(id)}</span>`;
+async function loadMembers() {
+  const list = must(await db.from('members').select('*'));
+  members = Object.fromEntries(list.map(m => [m.user_id, m.name]));
+  profiles = Object.fromEntries(list.map(m => [m.user_id, m]));
+}
+// বাংলাদেশের সংশোধিত বাংলা পঞ্জিকা: ১ বৈশাখ = ১৪ এপ্রিল
+function bangaDate(d) {
+  const day = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
+  let y = d.getFullYear(); if (day(d) < Date.UTC(y, 3, 14)) y--;
+  let left = Math.round((day(d) - Date.UTC(y, 3, 14)) / 864e5);
+  const leap = new Date(y + 1, 1, 29).getMonth() === 1;
+  const len = [31,31,31,31,31,31,30,30,30,30,leap ? 30 : 29,30];
+  const names = ['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'];
+  let m = 0; while (left >= len[m]) left -= len[m++];
+  return `${bn(left + 1)} ${names[m]} ${bn(y - 593)}`;
+}
+const partOfDay = h => h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 16 ? 'দুপুর' : h < 18 ? 'বিকেল' : h < 20 ? 'সন্ধ্যা' : 'রাত';
+function ago(ts) {
+  const s = Math.max(0, (Date.now() - new Date(ts)) / 1000);
+  if (s < 60) return 'এইমাত্র';
+  if (s < 3600) return `${bn(Math.floor(s / 60))} মিনিট আগে`;
+  if (s < 86400) return `${bn(Math.floor(s / 3600))} ঘণ্টা আগে`;
+  if (s < 7 * 86400) return `${bn(Math.floor(s / 86400))} দিন আগে`;
+  return new Date(ts).toLocaleDateString('bn-BD', {day:'numeric', month:'short'});
+}
+const stamp = ts => `<time datetime="${esc(ts)}" data-ago title="${esc(new Date(ts).toLocaleString('bn-BD'))}">${ago(ts)}</time>`;
+
+let lastMinute = 0;
+function tick() {
+  if (!user) return;
+  const d = new Date(), pod = partOfDay(d.getHours());
+  $('#clock').textContent = d.toLocaleTimeString('bn-BD', {hour:'numeric', minute:'2-digit', second:'2-digit'}).replace(/\s?[AP]M/i, '');
+  $('#pod').textContent = pod;
+  const minute = Math.floor(d / 60000);
+  if (minute === lastMinute) return;
+  lastMinute = minute;
+  $('#date').textContent = d.toLocaleDateString('bn-BD', {weekday:'long', day:'numeric', month:'long', year:'numeric'}) + ' · ' + bangaDate(d);
+  $('#greet').textContent = ({'রাত':'শুভ রাত্রি','ভোর':'শুভ ভোর','সকাল':'শুভ সকাল','দুপুর':'শুভ দুপুর','বিকেল':'শুভ বিকেল','সন্ধ্যা':'শুভ সন্ধ্যা'})[pod] + ', ' + members[user.id];
+  const [a, b] = window.quoteAt(d.getTime()), q = $('#quote');
+  q.classList.remove('fade'); void q.offsetWidth; q.classList.add('fade');
+  $('#qa').textContent = a; $('#qb').textContent = b;
+  document.querySelectorAll('time[data-ago]').forEach(t => t.textContent = ago(t.dateTime));
+}
+setInterval(tick, 1000);
+
+function chrome() {
+  $('#me').innerHTML = avatar(user.id);
+  const ids = Object.keys(members).sort(), [a, b] = [ids[0], ids[1]];
+  $('#panA').innerHTML = avatar(a); $('#panB').innerHTML = b ? avatar(b) : '<span class="av">?</span>';
+  $('#couple').textContent = ids.map(id => members[id]).join(' ♥ ');
+  const since = ids.map(id => profiles[id].anniversary).find(Boolean);
+  const days = since ? Math.floor((Date.now() - new Date(since + 'T00:00')) / 864e5) : -1;
+  $('#together').textContent = days >= 0 ? `একসাথে পথচলার ${bn(days)} দিন` : 'প্রোফাইলে বিবাহবার্ষিকী দিন, একসাথে কাটানো দিন গোনা হবে';
+  lastMinute = 0; tick();
+}
+function showShell(on) { nav.hidden = !on; $('#top').hidden = !on; $('#foot').hidden = !on; }
+
+// ছবি মাঝ থেকে বর্গ করে কেটে ছোট করা হয়
+function shrink(file) {
+  return new Promise((ok, fail) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), side = Math.min(img.width, img.height);
+      c.width = c.height = 320;
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320);
+      g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('ছবিটি খোলা যায়নি')); };
+    img.src = url;
+  });
+}
 
 function toast(t) { const m = $('#msg'); m.textContent = t; m.hidden = false; clearTimeout(m.t); m.t = setTimeout(() => m.hidden = true, 3500); }
 function must({data, error}) { if (error) { toast('সমস্যা হয়েছে: ' + error.message); throw error; } return data; }
@@ -29,7 +107,7 @@ function bindMonth() { $('#month').onchange = e => { if (e.target.value) { month
 
 function itemHTML(r) {
   const mine = r.user_id === user.id;
-  return `<div class="item"><div><b>${esc(r.category)}</b><div class="mut">${esc(r.date)} · ${esc(members[r.user_id])}${r.note ? ' · ' + esc(r.note) : ''}</div></div>
+  return `<div class="item">${avatar(r.user_id, 'sm-av')}<div class="grow"><b>${esc(r.category)}</b><div class="mut">${esc(r.date)} · ${stamp(r.created_at)} · ${esc(members[r.user_id])}${r.note ? ' · ' + esc(r.note) : ''}</div></div>
   <div class="right"><b class="${r.type === 'income' ? 'in' : 'out'}">${r.type === 'income' ? '+' : '−'}${tk(r.amount)}</b>
   ${mine ? `<div class="row"><button class="sm" data-edit="${r.id}">এডিট</button><button class="sm" data-del="${r.id}">ডিলিট</button></div>` : ''}</div></div>`;
 }
@@ -42,9 +120,9 @@ const views = {
     const limit = Object.fromEntries(budgets.map(b => [b.category, Number(b.amount)]));
     const names = [...new Set([...Object.keys(cats), ...Object.keys(limit)])].sort((a,b) => (cats[b]||0) - (cats[a]||0));
     const max = Math.max(1, ...Object.values(cats));
-    if (!put(`<h1>সংসারের হিসাব</h1>${monthPicker()}
+    if (!put(`<h1>সারাংশ</h1>${monthPicker()}
     <div class="card row sum"><div>মোট আয়<b class="in">${tk(inc)}</b></div><div>মোট খরচ<b class="out">${tk(exp)}</b></div><div>বাকি<b class="${inc-exp<0?'out':'in'}">${tk(inc-exp)}</b></div></div>
-    <div class="card"><h2>কে কত</h2>${Object.entries(members).map(([id,n]) => `<div class="item"><b>${esc(n)}</b><div class="right"><span class="in">আয় ${tk(total(rows,'income',id))}</span><br><span class="out">খরচ ${tk(total(rows,'expense',id))}</span></div></div>`).join('')}
+    <div class="card"><h2>কে কত</h2>${Object.entries(members).map(([id,n]) => `<div class="item">${avatar(id, 'sm-av')}<b class="grow">${esc(n)}</b><div class="right"><span class="in">আয় ${tk(total(rows,'income',id))}</span><br><span class="out">খরচ ${tk(total(rows,'expense',id))}</span></div></div>`).join('')}
     ${Object.keys(members).length < 2 ? '<p class="mut">সঙ্গী এখনো অ্যাকাউন্ট খোলেননি।</p>' : ''}</div>
     <div class="card"><h2>খাত অনুযায়ী খরচ</h2>${names.map(c => { const v = cats[c]||0, l = limit[c]; return `<div class="row"><span>${esc(c)}</span><span class="right ${l && v>l ? 'out' : ''}">${tk(v)}${l ? ' / ' + tk(l) : ''}</span></div><div class="bar"><i class="${l && v>l ? 'over' : ''}" style="width:${Math.min(100, v / (l || max) * 100)}%"></i></div>`; }).join('') || '<p class="mut">এই মাসে কোনো খরচ নেই।</p>'}</div>`)) return;
     bindMonth();
@@ -94,7 +172,48 @@ const views = {
 
   async history(put) {
     const rows = must(await db.from('history').select('*').order('id', {ascending:false}).limit(100));
-    put(`<h1>হিস্টোরি</h1><p class="mut">সর্বশেষ ১০০টি কাজ</p><div class="card">${rows.map(h => `<div class="item"><div><b>${esc(members[h.actor])}</b> ${esc(h.action)}<div>${esc(h.detail)}</div><div class="mut">${new Date(h.at).toLocaleString('bn-BD')}</div></div></div>`).join('') || '<p class="mut">এখনো কিছু নেই।</p>'}</div>`);
+    put(`<h1>হিস্টোরি</h1><p class="mut">সর্বশেষ ১০০টি কাজ</p><div class="card">${rows.map(h => `<div class="item"><div><b>${esc(members[h.actor])}</b> ${esc(h.action)}<div>${esc(h.detail)}</div><div class="mut">${new Date(h.at).toLocaleString('bn-BD')} · ${stamp(h.at)}</div></div></div>`).join('') || '<p class="mut">এখনো কিছু নেই।</p>'}</div>`);
+  },
+
+  async profile(put) {
+    await loadMembers();
+    const p = profiles[user.id], other = Object.keys(members).find(id => id !== user.id), o = other && profiles[other];
+    const groups = ['','A+','A-','B+','B-','AB+','AB-','O+','O-'];
+    const field = (label, html) => `<label>${label}${html}</label>`;
+    const info = [['মোবাইল', o?.phone], ['জন্মদিন', o?.birthday], ['বিবাহবার্ষিকী', o?.anniversary], ['পেশা', o?.job], ['রক্তের গ্রুপ', o?.blood], ['নিজের কথা', o?.bio]];
+    if (!put(`<h1>প্রোফাইল</h1>
+    <form class="card" id="pf"><div class="photo">${avatar(user.id, 'big')}
+      <label class="btn">ছবি আপলোড / বদল<input type="file" id="photo" accept="image/*" hidden></label>
+      <button type="button" class="sm" id="nophoto"${p.avatar ? '' : ' hidden'}>ছবি মুছুন</button></div>
+    ${field('নাম', `<input name="name" required maxlength="40" value="${esc(p.name)}">`)}
+    ${field('মোবাইল', `<input name="phone" type="tel" maxlength="20" value="${esc(p.phone)}">`)}
+    ${field('জন্মদিন', `<input name="birthday" type="date" value="${esc(p.birthday)}">`)}
+    ${field('বিবাহবার্ষিকী', `<input name="anniversary" type="date" value="${esc(p.anniversary)}">`)}
+    ${field('পেশা', `<input name="job" maxlength="60" value="${esc(p.job)}">`)}
+    ${field('রক্তের গ্রুপ', `<select name="blood">${groups.map(g => `<option value="${g}"${g === (p.blood || '') ? ' selected' : ''}>${g || 'বেছে নিন'}</option>`).join('')}</select>`)}
+    ${field('নিজের কথা', `<textarea name="bio" rows="3" maxlength="200">${esc(p.bio)}</textarea>`)}
+    <button class="pri">প্রোফাইল সেভ করুন</button></form>
+    ${o ? `<div class="card"><div class="photo">${avatar(other, 'big')}<h2>${esc(o.name)}</h2></div>${info.filter(i => i[1]).map(([k, v]) => `<div class="item"><span class="mut">${k}</span><b class="grow right">${esc(v)}</b></div>`).join('') || '<p class="mut">এখনো কোনো তথ্য দেননি।</p>'}</div>` : ''}`)) return;
+    const savePhoto = async avatarData => {
+      must(await db.from('members').update({avatar: avatarData}).eq('user_id', user.id));
+      // ফর্মে লেখা অন্য তথ্য যেন না হারায়, পুরো পেজ আবার আঁকা হয় না
+      profiles[user.id].avatar = avatarData; chrome();
+      $('#pf .av').outerHTML = avatar(user.id, 'big'); $('#nophoto').hidden = !avatarData;
+      toast(avatarData ? 'ছবি সেভ হয়েছে' : 'ছবি মুছে গেছে');
+    };
+    $('#photo').onchange = async e => {
+      const file = e.target.files[0]; if (!file) return;
+      try { await savePhoto(await shrink(file)); } catch (err) { toast(err.message); }
+      e.target.value = '';
+    };
+    $('#nophoto').onclick = () => savePhoto(null);
+    $('#pf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target, row = {};
+      for (const k of ['name','phone','birthday','anniversary','job','blood','bio']) row[k] = f.elements[k].value.trim() || null;
+      if (!row.name) return toast('নাম দিন');
+      must(await db.from('members').update(row).eq('user_id', user.id));
+      await loadMembers(); chrome(); toast('প্রোফাইল সেভ হয়েছে');
+    };
   },
 
   async more(put) {
@@ -151,8 +270,8 @@ async function render() {
 }
 
 function authView(signup) {
-  nav.hidden = true;
-  app.innerHTML = `<h1>সংসারের হিসাব</h1><form class="card" id="a"><h2>${signup ? 'নতুন অ্যাকাউন্ট' : 'লগইন'}</h2>
+  showShell(false);
+  app.innerHTML = `<div class="brand">♥</div><h1 class="center">সংসারের হিসাব</h1><form class="card" id="a"><h2>${signup ? 'নতুন অ্যাকাউন্ট' : 'লগইন'}</h2>
   ${signup ? '<input name="nm" placeholder="আপনার নাম" required maxlength="40">' : ''}
   <input name="email" type="email" placeholder="ইমেইল" autocomplete="username" required>
   <input name="password" type="password" placeholder="পাসওয়ার্ড${signup ? ' (কমপক্ষে ৮ অক্ষর)' : ''}" autocomplete="${signup ? 'new' : 'current'}-password" required ${signup ? 'minlength="8"' : ''}>
@@ -179,18 +298,17 @@ async function start(session) {
   if (!session) { user = null; seq++; return authView(false); }
   if (user?.id === session.user.id) return;
   user = session.user;
-  const list = must(await db.from('members').select('*'));
-  members = Object.fromEntries(list.map(m => [m.user_id, m.name]));
+  await loadMembers();
   if (!members[user.id]) { toast('এই অ্যাকাউন্টের অনুমতি নেই'); return db.auth.signOut(); }
-  nav.hidden = false; tab = 'home'; render();
+  showShell(true); chrome(); tab = 'home'; render();
 }
 nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
+$('#me').onclick = () => go('profile');
 // setTimeout: calling supabase inside this callback directly can deadlock
 db.auth.onAuthStateChange((_, session) => setTimeout(() => start(session), 0));
 // pick up the partner's new entries when the app is reopened
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !user || tab === 'add' || tab === 'more') return;
-  const list = must(await db.from('members').select('*'));
-  members = Object.fromEntries(list.map(m => [m.user_id, m.name])); render();
+  if (document.hidden || !user || tab === 'add' || tab === 'more' || tab === 'profile') return;
+  await loadMembers(); chrome(); render();
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

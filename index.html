@@ -7,38 +7,35 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="theme-color" content="#0f6e56">
-<style>
-:root{--bg:#f4f6f5;--card:#fff;--fg:#17211e;--mut:#66736f;--line:#dfe5e3;--acc:#0f6e56;--in:#14804a;--out:#c23b3b}
-@media(prefers-color-scheme:dark){:root{--bg:#101513;--card:#1a211f;--fg:#e8eeec;--mut:#98a5a1;--line:#2c3633;--acc:#2ea88a;--in:#4cc98a;--out:#f07b7b}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,"Noto Sans Bengali",sans-serif}
-main{max-width:640px;margin:auto;padding:12px 12px 90px}
-h1{font-size:20px;margin:8px 0}h2{font-size:15px;margin:0 0 8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
-input,select,button{font:inherit;color:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-input,select{margin:4px 0}button{cursor:pointer}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
-.row{display:flex;gap:8px;align-items:center}.row>*{flex:1;min-width:0}
-.sm{width:auto;flex:0 0 auto;padding:6px 10px;font-size:14px}
-.sum{text-align:center}.sum b{display:block;font-size:19px}
-.in{color:var(--in)}.out{color:var(--out)}.mut{color:var(--mut);font-size:13px}
-.item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
-.item:first-of-type{border-top:0}.right{text-align:right;flex:0 0 auto}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:3px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
-.bar i.over{background:var(--out)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line)}
-nav button{border:0;border-radius:0;padding:14px 4px}nav button.on{color:var(--acc);font-weight:700}
-#msg{position:fixed;top:8px;left:8px;right:8px;max-width:616px;margin:auto;background:var(--fg);color:var(--bg);padding:10px;border-radius:8px;z-index:5}
-[hidden]{display:none!important}
-</style>
+<meta name="theme-color" content="#7a2e55">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="msg" hidden role="status"></div>
-<main id="app"><p class="mut">লোড হচ্ছে…</p></main>
+<header id="top" hidden>
+  <div class="hero">
+    <div class="hrow"><div><div id="greet"></div><div id="date"></div></div><button id="me" type="button" aria-label="প্রোফাইল"></button></div>
+    <div class="time"><span id="pod"></span> <b id="clock"></b></div>
+  </div>
+  <blockquote id="quote"><p id="qa"></p><p id="qb"></p></blockquote>
+</header>
+<main id="app"><p class="mut center">লোড হচ্ছে…</p></main>
+<footer id="foot" hidden>
+  <div class="scale" aria-hidden="true">
+    <div class="beam"><div class="pan left"><div id="panA"></div></div><div class="pan right-pan"><div id="panB"></div></div></div>
+    <div class="heart">♥</div><div class="post"></div>
+  </div>
+  <b id="couple"></b>
+  <p>হিসাবে কম-বেশি হোক,<br>ভালোবাসার পাল্লা থাকুক সমান।</p>
+  <small id="together"></small>
+</footer>
 <nav id="nav" hidden>
-<button data-tab="home">সারাংশ</button><button data-tab="add">＋ যোগ</button><button data-tab="list">তালিকা</button><button data-tab="history">হিস্টোরি</button><button data-tab="more">আরও</button>
+<button data-tab="home"><i>🏠</i>সারাংশ</button><button data-tab="list"><i>🧾</i>তালিকা</button><button data-tab="add" class="fab"><i>＋</i>যোগ</button><button data-tab="history"><i>🕘</i>হিস্টোরি</button><button data-tab="more"><i>⚙️</i>আরও</button>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="quotes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
