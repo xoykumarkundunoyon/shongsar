@@ -250,13 +250,24 @@ const views = {
       a.download = `hisab-${month}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     $('#push').onclick = enablePush;
-    $('#out').onclick = async () => {
-      try { const s = await (await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription();
-        if (s) { await db.from('push_subscriptions').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); } } catch (e) {}
-      await db.auth.signOut();
-    };
+    $('#out').onclick = logout;
   }
 };
+
+// সার্ভারের সেশন বাতিল হয়ে থাকলেও এই ডিভাইস থেকে লগআউট হতেই হবে
+async function logout() {
+  const cleanup = (async () => {
+    const s = await (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+    if (s) { await db.from('push_subscriptions').delete().eq('endpoint', s.endpoint); await s.unsubscribe(); }
+  })().catch(() => {});
+  await Promise.race([cleanup, new Promise(ok => setTimeout(ok, 3000))]);
+  let failed = true;
+  try { failed = !!(await db.auth.signOut({scope: 'local'})).error; } catch (e) {}
+  if (failed) {
+    Object.keys(localStorage).filter(k => k.startsWith('sb-wxksegisxdhynenzqonw-auth-token')).forEach(k => localStorage.removeItem(k));
+    location.reload();
+  }
+}
 
 async function enablePush() {
   try {
@@ -310,7 +321,7 @@ async function start(session) {
   if (user?.id === session.user.id) return;
   user = session.user;
   await loadMembers();
-  if (!members[user.id]) { toast('এই অ্যাকাউন্টের অনুমতি নেই'); return db.auth.signOut(); }
+  if (!members[user.id]) { toast('এই অ্যাকাউন্টের অনুমতি নেই'); return logout(); }
   showShell(true); chrome(); tab = 'home'; render();
 }
 nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
