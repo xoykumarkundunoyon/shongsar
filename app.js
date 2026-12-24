@@ -387,7 +387,7 @@ function authView(signup) {
         </div>
 
         <div class="copyright-block">
-          <div class="copyright-line">কপিরাইটেড জয় ২০২৬-২৭ • Copyrighted Joy 2026-27</div>
+          <div class="copyright-line">কপিরাইটেড জয় ২০২৬-২৭</div>
           <div class="badges"><span>🔒 HTTPS সুরক্ষিত সংযোগ</span><span>♥ শুধু দুজনের হিসাব</span></div>
         </div>
       </div>
