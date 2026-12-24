@@ -193,6 +193,10 @@ const views = {
     ${field('রক্তের গ্রুপ', `<select name="blood">${groups.map(g => `<option value="${g}"${g === (p.blood || '') ? ' selected' : ''}>${g || 'বেছে নিন'}</option>`).join('')}</select>`)}
     ${field('নিজের কথা', `<textarea name="bio" rows="3" maxlength="200">${esc(p.bio)}</textarea>`)}
     <button class="pri">প্রোফাইল সেভ করুন</button></form>
+    <form class="card" id="pwf"><h2>পাসওয়ার্ড বদলান</h2>
+    <input name="p1" type="password" minlength="8" required autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
+    <input name="p2" type="password" minlength="8" required autocomplete="new-password" placeholder="আবার লিখুন">
+    <button class="pri">পাসওয়ার্ড বদলান</button></form>
     ${o ? `<div class="card"><div class="photo">${avatar(other, 'big')}<h2>${esc(o.name)}</h2></div>${info.filter(i => i[1]).map(([k, v]) => `<div class="item"><span class="mut">${k}</span><b class="grow right">${esc(v)}</b></div>`).join('') || '<p class="mut">এখনো কোনো তথ্য দেননি।</p>'}</div>` : ''}`)) return;
     const savePhoto = async avatarData => {
       must(await db.from('members').update({avatar: avatarData}).eq('user_id', user.id));
@@ -207,6 +211,13 @@ const views = {
       e.target.value = '';
     };
     $('#nophoto').onclick = () => savePhoto(null);
+    $('#pwf').onsubmit = async e => {
+      e.preventDefault(); const f = e.target;
+      if (f.p1.value !== f.p2.value) return toast('দুটো পাসওয়ার্ড মেলেনি');
+      const {error} = await db.auth.updateUser({password: f.p1.value});
+      if (error) return toast('বদলানো যায়নি: ' + error.message);
+      f.reset(); toast('পাসওয়ার্ড বদলানো হয়েছে');
+    };
     $('#pf').onsubmit = async e => {
       e.preventDefault(); const f = e.target, row = {};
       for (const k of ['name','phone','birthday','anniversary','job','blood','bio']) row[k] = f.elements[k].value.trim() || null;
