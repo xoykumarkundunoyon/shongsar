@@ -1,0 +1,82 @@
+/* ===== লগইন পেজ: সব স্ক্রিনে ছোট ও গোছানো ===== */
+body.login{min-height:100vh;min-height:100dvh;align-items:center;padding:14px 12px}
+body.login main{width:100%}
+body.login .lp .shell{gap:12px;margin:0 auto}
+body.login .lp .login-card{padding:24px 30px}
+body.login .lp .form-box{padding:18px 20px}
+body.login .lp .field{margin-bottom:10px}
+body.login .lp input{padding-top:9px;padding-bottom:9px}
+body.login .lp input#loginPass{padding-right:56px}
+body.login .lp .btn{padding:10px}
+body.login .lp .switch{margin-top:8px}
+body.login .lp footer.classic-footer{padding:18px 22px;text-align:center}
+body.login .lp .footer-columns,body.login .lp .brand-seal,body.login .lp .badges{display:none}
+body.login .lp .footer-top{justify-content:center;padding-bottom:10px;margin-bottom:10px}
+body.login .lp .controls-bar{justify-content:center;gap:6px}
+body.login .lp footer.classic-footer p.epistle-quote{font-size:17px;line-height:1.55;margin:0 auto}
+body.login .lp .copyright-block{margin-top:10px;padding-top:8px}
+
+/* ট্যাব ও ফোন */
+@media(max-width:820px){
+  body.login .lp .shell{max-width:440px}
+  body.login .lp .login-grid{gap:12px}
+  body.login .lp .login-card{padding:18px 16px}
+  body.login .lp .login-grid>div:first-child{text-align:center}
+  body.login .lp .badge{margin-bottom:8px;padding:3px 12px;font-size:12.5px}
+  body.login .lp h1{font-size:21px;line-height:1.4}
+  body.login .lp .lead{display:none}
+  body.login .lp .form-box{padding:14px}
+  body.login .lp .form-box h2{font-size:20px;margin:0}
+  body.login .lp .form-box>p{margin-bottom:8px!important}
+  body.login .lp .label-row{margin-bottom:3px}
+  body.login .lp footer.classic-footer{padding:14px 16px}
+  body.login .lp .chip-btn{padding:4px 9px;font-size:11.5px}
+  body.login .lp footer.classic-footer p.epistle-quote{font-size:15px}
+  body.login .lp .copyright-line{font-size:12.5px}
+}
+/* কম উচ্চতার স্ক্রিন */
+@media(max-width:820px) and (max-height:700px){
+  body.login{padding:8px 10px}
+  body.login .lp .shell{gap:8px}
+  body.login .lp .login-card{padding:12px}
+  body.login .lp .badge,body.login .lp .form-box>p,body.login .lp .copyright-block{display:none}
+  body.login .lp h1{font-size:18px}
+  body.login .lp h1 br{display:none}
+  body.login .lp .login-grid{gap:8px}
+  body.login .lp .form-box{padding:10px 12px}
+  body.login .lp footer.classic-footer{padding:12px 14px}
+  body.login .lp footer.classic-footer p.epistle-quote{font-size:14px}
+}
+@media(min-width:821px) and (max-height:760px){
+  body.login .lp .login-card{padding:18px 26px}
+  body.login .lp h1{font-size:32px}
+  body.login .lp .form-box>p{margin-bottom:8px!important}
+  body.login .lp footer.classic-footer{padding:14px 20px}
+}
+
+/* ===== ভেতরের পেজ: ফোন ===== */
+body:not(.login){overflow-x:hidden;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+@media(max-width:480px){
+  body:not(.login) :is(main,header){padding-left:10px;padding-right:10px}
+  body:not(.login) .hero{margin:8px 0 0;padding:18px 18px 40px}
+  body:not(.login) #greet{font-size:16px}
+  body:not(.login) #date{font-size:11.5px}
+  body:not(.login) .time{margin-top:4px}
+  body:not(.login) .time b{font-size:28px}
+  body:not(.login) blockquote{margin:-26px 8px 4px;padding:10px 12px}
+  body:not(.login) #qa{font-size:16px}
+  body:not(.login) #qb{font-size:13px}
+  body:not(.login) h1{font-size:19px;margin:10px 0 4px}
+  body:not(.login) .card{padding:13px;margin:10px 0}
+  body:not(.login) .card.sum{padding:0;gap:6px}
+  body:not(.login) .sum>div{padding:8px 2px;font-size:12px}
+  body:not(.login) .sum b{font-size:15px}
+  body:not(.login) .item{gap:8px;padding:8px 0}
+  body:not(.login) main .sm{min-height:34px;padding:3px 10px}
+  body:not(.login) footer#foot{width:calc(100% - 20px);margin-top:16px;padding:18px 12px}
+  body:not(.login) .scale{transform:scale(.85);margin-top:-10px;margin-bottom:-8px}
+  body:not(.login) footer p{font-size:15.5px}
+  body:not(.login) .fxbar{gap:6px}
+  body:not(.login) .fxbar button{font-size:11.5px;padding:4px 9px}
+}
+@media(max-width:820px) and (max-height:700px){body.login .lp .login-card::before{display:none}}
