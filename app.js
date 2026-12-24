@@ -372,7 +372,7 @@ function authView(signup) {
         <div class="footer-columns">
           <div>
             <strong>দুজনের হিসাব</strong>
-            <p>স্বামী-স্ত্রীর যৌথ বাজেট, মাসিক বাজেট ও রিপোর্ট এক জায়গায়।</p>
+            <p>স্বামী-স্ত্রীর যৌথ বাজেট ও মাসিক রিপোর্ট এক জায়গায়।</p>
           </div>
           <div>
             <strong>কুইক লিংক</strong>
