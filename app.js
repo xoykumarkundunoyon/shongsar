@@ -396,7 +396,7 @@ function authView(signup) {
   $('#sw').onclick = () => authView(!signup);
   $('#eye').onclick = e => { const i = $('#loginPass'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; };
   if (!signup) $('#forgot').onclick = e => { e.preventDefault(); $('#resetBox').classList.toggle('open'); };
-  app.querySelectorAll('[data-fx]').forEach(b => { b.classList.toggle('active', b.dataset.fx === fx.mode); b.onclick = () => { fx.mode = b.dataset.fx; app.querySelectorAll('[data-fx]').forEach(x => x.classList.toggle('active', x === b)); }; });
+  app.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => fx.set(x.dataset.fx)); fx.set(fx.mode);
   app.querySelectorAll('[data-note]').forEach(b => b.onclick = () => b.dataset.note === 'invite' ? (authView(true), scrollTo(0, 0)) : toast(b.dataset.note));
   $('#a').onsubmit = async e => {
     e.preventDefault(); const f = e.target, btn = f.querySelector('.pri'); btn.disabled = true;
@@ -419,7 +419,7 @@ async function start(session) {
   user = session.user;
   await loadMembers();
   if (!members[user.id]) { toast('এই অ্যাকাউন্টের অনুমতি নেই'); return logout(); }
-  document.body.classList.remove('login'); fx.stop(); showShell(true); chrome(); tab = 'home'; render();
+  document.body.classList.remove('login'); showShell(true); chrome(); fx.start(); document.querySelectorAll('#foot [data-fx]').forEach(x => x.onclick = () => fx.set(x.dataset.fx)); fx.set(fx.mode); tab = 'home'; render();
 }
 nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
 $('#me').onclick = () => go('profile');

@@ -1,0 +1,45 @@
+/* ভেতরের পেজের ক্লাসিক থিম (লগইন পেজের সাথে মিল রেখে) */
+body:not(.login){--bg:#120c0a;--card:#f7efe0;--fg:#261812;--mut:#685143;--line:#d9c6a3;--acc:#8e242c;--acc2:#c84b52;--in:#1d6b41;--out:#a8262f;--shadow:0 18px 40px rgba(0,0,0,.45);
+  color-scheme:light;color:var(--fg);font-family:'Hind Siliguri','Noto Serif Bengali',sans-serif;min-height:100vh;
+  background:radial-gradient(circle at 15% 10%,rgba(201,161,90,.16),transparent 45%),radial-gradient(circle at 85% 90%,rgba(142,36,44,.2),transparent 50%),#120c0a fixed}
+body:not(.login) :is(h1,h2,#greet,#couple,#qa){font-family:'Tiro Bangla','Noto Serif Bengali',serif}
+body:not(.login) h1{color:#f7efe0}
+body:not(.login) main>.mut,body:not(.login) main>p{color:#d9c6a3}
+
+/* উপরের অংশ */
+body:not(.login) .hero{position:relative;margin:14px 0 0;padding:26px 24px 48px;color:var(--fg);border-radius:18px;border:1px solid rgba(201,161,90,.6);
+  background:linear-gradient(155deg,#fffdf8 0%,#f7efe0 56%,#ead9bc 100%);box-shadow:var(--shadow)}
+body:not(.login) .hero::before{content:"";position:absolute;inset:9px;border:1px dashed rgba(142,36,44,.32);border-radius:12px;pointer-events:none}
+body:not(.login) .hrow,body:not(.login) .time{position:relative}
+body:not(.login) .time b{color:var(--acc);font-family:'Tiro Bangla',serif}
+body:not(.login) #me{border-color:#c9a15a}
+body:not(.login) blockquote{position:relative;margin:-28px 12px 6px;background:#fffaf0;border:1px solid rgba(201,161,90,.65);border-radius:14px;text-align:center}
+body:not(.login) #qa{font-weight:400;font-style:italic;font-size:19px}
+
+/* কার্ড, ঘর, বাটন */
+body:not(.login) :is(.card,.sum>div){background:linear-gradient(170deg,#fbf5e8,#f1e3c8);border:1px solid rgba(201,161,90,.6);box-shadow:var(--shadow),inset 0 0 0 4px rgba(255,252,244,.55)}
+body:not(.login) .sum{background:none;border:0;box-shadow:none}
+body:not(.login) .card :is(h2){border-bottom:1px dashed rgba(60,42,30,.3);padding-bottom:6px}
+body:not(.login) :is(input,select,textarea){background:#fff;border:1.5px solid #cbb694;color:var(--fg)}
+body:not(.login) main>:is(input,select){margin:6px 0}
+body:not(.login) :is(main button,main .btn){background:#fffdf8;border:1px solid rgba(60,42,30,.3);color:var(--fg)}
+body:not(.login) main .btn{color:var(--acc)}
+body:not(.login) main button.pri{background:linear-gradient(135deg,#c84b52,#8e242c);border:0;color:#fffaf4;font-family:'Tiro Bangla',serif;font-size:17px}
+body:not(.login) .av:not(img){background:radial-gradient(circle at 32% 30%,#d45b61,#7d1a22 78%);color:#fff6ec}
+
+/* নিচের মেনু */
+body:not(.login) nav{background:linear-gradient(180deg,#fbf5e8,#e5d2b0);border-top:2px solid #c9a15a}
+body:not(.login) nav button{color:var(--mut)}
+body:not(.login) nav button.on{color:var(--acc)}
+
+/* ফুটার */
+body:not(.login) footer#foot{position:relative;margin:28px auto 8px;max-width:612px;width:calc(100% - 28px);padding:24px 18px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#fbf5e8 0%,#f1e3c8 55%,#e5d2b0 100%);border:1px solid rgba(201,161,90,.65);box-shadow:var(--shadow),inset 0 0 0 6px rgba(255,252,244,.55)}
+body:not(.login) footer#foot::before{content:"";position:absolute;inset:10px;border:1px solid rgba(142,36,44,.28);border-radius:10px;pointer-events:none}
+body:not(.login) footer .heart{color:var(--acc)}
+body:not(.login) footer p{font-family:'Tiro Bangla',serif;font-weight:400;font-size:18px}
+body:not(.login) .fxbar{position:relative;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px;padding-top:14px;border-top:1px dashed rgba(60,42,30,.3)}
+body:not(.login) .fxbar button{width:auto;margin:0;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;background:#fffdf8;border:1px solid rgba(60,42,30,.3);color:var(--fg)}
+body:not(.login) .fxbar button.active{background:var(--acc);border-color:var(--acc);color:#fff}
+body:not(.login) .card.sum{background:none;border:0;box-shadow:none}
+body:not(.login) #msg{background:#fffaf0;color:#261812;border:2px solid #c9a15a;box-shadow:0 10px 30px rgba(0,0,0,.5)}

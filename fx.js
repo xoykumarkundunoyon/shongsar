@@ -3,7 +3,14 @@ window.fx = (() => {
   const canvas = document.getElementById('fxCanvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let particles = [], frame = 0;
-  const api = { mode: 'snow', start, stop };
+  let saved = null;
+  try { saved = localStorage.getItem('fx'); } catch (e) {}
+  const api = { mode: saved || 'snow', start, set };
+  function set(mode) {
+    api.mode = mode;
+    try { localStorage.setItem('fx', mode); } catch (e) {}
+    document.querySelectorAll('[data-fx]').forEach(b => b.classList.toggle('active', b.dataset.fx === mode));
+  }
   function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
   function drawSnowflake(x, y, r, rot) {
       ctx.save();
@@ -63,7 +70,6 @@ window.fx = (() => {
       size: 6 + Math.random() * 9, vy: 0.45 + Math.random() * 0.85, rot: Math.random() * 6.28, vrot: (Math.random() - 0.5) * 0.03, phase: Math.random() * 6.28}));
     step();
   }
-  function stop() { cancelAnimationFrame(frame); frame = 0; canvas.hidden = true; }
   addEventListener('resize', resize);
   return api;
 })();
