@@ -291,7 +291,10 @@ async function render() {
   await views[tab](html => mine === seq && (app.innerHTML = html, true));
 }
 
+// প্রতি লগইনে একটি উক্তি; লগইন আর নতুন অ্যাকাউন্টের মধ্যে যাওয়া-আসায় বদলায় না
+let epistle = null;
 function authView(signup) {
+  epistle ||= loginQuote.next();
   showShell(false);
   document.body.classList.add('login'); fx.start();
   app.innerHTML = `<div class="lp"><div class="shell">
@@ -366,7 +369,7 @@ function authView(signup) {
         </div>
 
         <p class="epistle-quote">
-          “শীতের সন্ধ্যায় এক কাপ চা আর বিশ্বস্ত হিসাবের খাতা—যেখানে জমানো প্রতিটি টাকা একেকটি রাখা প্রতিশ্রুতি।”
+          “${epistle}”
         </p>
 
         <div class="footer-columns">
@@ -419,7 +422,7 @@ async function start(session) {
   user = session.user;
   await loadMembers();
   if (!members[user.id]) { toast('এই অ্যাকাউন্টের অনুমতি নেই'); return logout(); }
-  document.body.classList.remove('login'); showShell(true); chrome(); fx.start(); document.querySelectorAll('#foot [data-fx]').forEach(x => x.onclick = () => fx.set(x.dataset.fx)); fx.set(fx.mode); tab = 'home'; render();
+  document.body.classList.remove('login'); epistle = null; showShell(true); chrome(); fx.start(); document.querySelectorAll('#foot [data-fx]').forEach(x => x.onclick = () => fx.set(x.dataset.fx)); fx.set(fx.mode); tab = 'home'; render();
 }
 nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
 $('#me').onclick = () => go('profile');
