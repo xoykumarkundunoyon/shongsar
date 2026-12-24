@@ -293,14 +293,111 @@ async function render() {
 
 function authView(signup) {
   showShell(false);
-  app.innerHTML = `<div class="brand">♥</div><h1 class="center">সংসারের হিসাব</h1><form class="card" id="a"><h2>${signup ? 'নতুন অ্যাকাউন্ট' : 'লগইন'}</h2>
-  ${signup ? '<input name="nm" placeholder="আপনার নাম" required maxlength="40">' : ''}
-  <input name="email" type="email" placeholder="ইমেইল" autocomplete="username" required>
-  <input name="password" type="password" placeholder="পাসওয়ার্ড${signup ? ' (কমপক্ষে ৮ অক্ষর)' : ''}" autocomplete="${signup ? 'new' : 'current'}-password" required ${signup ? 'minlength="8"' : ''}>
-  ${signup ? '<input name="code" placeholder="আমন্ত্রণ কোড" required>' : ''}
-  <button class="pri">${signup ? 'অ্যাকাউন্ট খুলুন' : 'লগইন'}</button></form>
-  <button id="sw">${signup ? 'আগে থেকে অ্যাকাউন্ট আছে? লগইন' : 'প্রথমবার? অ্যাকাউন্ট খুলুন'}</button>`;
+  document.body.classList.add('login'); fx.start();
+  app.innerHTML = `<div class="lp"><div class="shell">
+    <section class="login-card">
+      <div class="login-grid">
+        <div>
+          <div class="badge">❦ সংসারের হিসাব • Classic Ledger</div>
+          <h1>দুজনের সংসার,<br/>একটি বিশ্বস্ত খাতা।</h1>
+          <p class="lead">
+            মাসিক বাজার, বাড়ি ভাড়া, বিল ও সঞ্চয়ের হিসাব—সব কিছু একসাথে রাখুন। নিচে ফ্রোজেন স্নোফ্লেক ও ম্যাপেল লিফ অ্যানিমেশন টগল করা যাবে।
+          </p>
+        </div>
+
+        <form class="form-box" id="a">
+          <h2>${signup ? 'নতুন অ্যাকাউন্ট' : 'লগইন'}</h2>
+          <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:16px;">${signup ? 'আমন্ত্রণ কোড দিয়ে অ্যাকাউন্ট খুলুন' : 'আপনার সংসার অ্যাকাউন্টে প্রবেশ করুন'}</p>
+          ${signup ? '<div class="field"><div class="label-row"><label for="nm">আপনার নাম</label></div><input id="nm" name="nm" required maxlength="40"></div>' : ''}
+          <div class="field">
+            <div class="label-row"><label for="loginEmail">ইমেইল</label></div>
+            <div class="pass-wrap">
+              <input id="loginEmail" name="email" type="email" autocomplete="username" required>
+            </div>
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="loginPass">পাসওয়ার্ড</label>
+              ${signup ? '' : '<a href="#forgot-password" class="forgot-link" id="forgot">ফরগেট পাসওয়ার্ড?</a>'}
+            </div>
+            <div class="pass-wrap">
+              <input id="loginPass" name="password" type="password" required autocomplete="${signup ? 'new' : 'current'}-password" ${signup ? 'minlength="8" placeholder="কমপক্ষে ৮ অক্ষর"' : ''}>
+              <button type="button" class="toggle-eye" id="eye">Show</button>
+            </div>
+            <div class="reset-box" id="resetBox">ইমেইলে রিসেট এখনো চালু হয়নি। পাসওয়ার্ড ভুলে গেলে যিনি অ্যাপটি চালান, তাঁকে রিসেট করে দিতে বলুন।</div>
+          </div>
+          ${signup ? '<div class="field"><div class="label-row"><label for="code">আমন্ত্রণ কোড</label></div><input id="code" name="code" required></div>' : ''}
+          <button class="btn pri" type="submit">${signup ? 'অ্যাকাউন্ট খুলুন' : 'প্রবেশ করুন'}</button>
+          <button type="button" class="switch" id="sw">${signup ? 'আগে থেকে অ্যাকাউন্ট আছে? লগইন' : 'প্রথমবার? অ্যাকাউন্ট খুলুন'}</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="classic-footer">
+      <svg class="botanical-bg" viewBox="0 0 980 280" preserveAspectRatio="none" aria-hidden="true">
+        <g id="vineLayer" fill="none" stroke="#3c2a1e" stroke-width="1.5" stroke-linecap="round">
+          <path d="M18,255 C95,210 140,145 225,125 C280,112 325,148 370,122" />
+          <path d="M962,255 C885,210 840,145 755,125 C700,112 655,148 610,122" />
+          <ellipse cx="118" cy="188" rx="12" ry="5" transform="rotate(-28 118 188)" fill="#5c4632" opacity="0.35"/>
+          <ellipse cx="862" cy="188" rx="12" ry="5" transform="rotate(28 862 188)" fill="#5c4632" opacity="0.35"/>
+        </g>
+        <g id="featherLayer" fill="#3c2a1e" opacity="0.45">
+          <path d="M845,252 C870,210 905,175 942,152 C924,188 900,224 862,258 Z" />
+          <path d="M842,255 L936,158" stroke="#261812" stroke-width="1.4" fill="none"/>
+        </g>
+      </svg>
+
+      <div class="footer-content">
+        <div class="footer-top">
+          <div class="brand-seal">
+            <div class="wax-medallion">♥</div>
+            <div>
+              <div style="font-family:var(--font-heading);font-weight:600;font-size:16px;">সংসারের হিসাব • Classic Epistle Footer</div>
+              <div style="font-size:12.5px;color:var(--ink-muted);">Frozen Snowflakes &amp; Maple Leaves Mode</div>
+            </div>
+          </div>
+
+          <div class="controls-bar">
+            <button type="button" class="chip-btn active" data-fx="snow">❄ ফ্রোজেন স্নোফ্লেক</button>
+            <button type="button" class="chip-btn" data-fx="maple">🍁 ম্যাপেল লিফ</button>
+            <button type="button" class="chip-btn" data-fx="both">❄+🍁 দুটোই</button>
+            <button type="button" class="chip-btn" data-fx="off">বন্ধ</button>
+          </div>
+        </div>
+
+        <p class="epistle-quote">
+          “শীতের সন্ধ্যায় এক কাপ চা আর বিশ্বস্ত হিসাবের খাতা—যেখানে জমানো প্রতিটি টাকা একেকটি রাখা প্রতিশ্রুতি।”
+        </p>
+
+        <div class="footer-columns">
+          <div>
+            <strong>দুজনের হিসাব</strong>
+            <p>স্বামী-স্ত্রীর যৌথ বাজেট, মাসিক বাজেট ও রিপোর্ট এক জায়গায়।</p>
+          </div>
+          <div>
+            <strong>কুইক লিংক</strong>
+            <button type="button" class="linkish" data-note="invite">পার্টনার ইনভাইট</button>
+            <button type="button" class="linkish" data-note="লগইনের পর প্রোফাইল থেকে পাসওয়ার্ড বদলাতে পারবেন">পাসওয়ার্ড ও সিকিউরিটি</button>
+            <button type="button" class="linkish" data-note="লগইনের পর আরও মেনু থেকে CSV ডাউনলোড করুন">এক্সপোর্ট (CSV)</button>
+          </div>
+          <div>
+            <strong>ক্লাসিক নোট</strong>
+            <p>Encrypted household ledger with optional seasonal motion.</p>
+          </div>
+        </div>
+
+        <div class="copyright-block">
+          <div class="copyright-line">কপিরাইটেড জয় ২০২৬-২৭ • Copyrighted Joy 2026-27</div>
+          <div class="badges"><span>🔒 HTTPS সুরক্ষিত সংযোগ</span><span>♥ শুধু দুজনের হিসাব</span></div>
+        </div>
+      </div>
+    </footer>
+  </div></div>`;
   $('#sw').onclick = () => authView(!signup);
+  $('#eye').onclick = e => { const i = $('#loginPass'), show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? 'Hide' : 'Show'; };
+  if (!signup) $('#forgot').onclick = e => { e.preventDefault(); $('#resetBox').classList.toggle('open'); };
+  app.querySelectorAll('[data-fx]').forEach(b => { b.classList.toggle('active', b.dataset.fx === fx.mode); b.onclick = () => { fx.mode = b.dataset.fx; app.querySelectorAll('[data-fx]').forEach(x => x.classList.toggle('active', x === b)); }; });
+  app.querySelectorAll('[data-note]').forEach(b => b.onclick = () => b.dataset.note === 'invite' ? (authView(true), scrollTo(0, 0)) : toast(b.dataset.note));
   $('#a').onsubmit = async e => {
     e.preventDefault(); const f = e.target, btn = f.querySelector('.pri'); btn.disabled = true;
     const email = f.email.value.trim(), password = f.password.value;
@@ -322,7 +419,7 @@ async function start(session) {
   user = session.user;
   await loadMembers();
   if (!members[user.id]) { toast('এই অ্যাকাউন্টের অনুমতি নেই'); return logout(); }
-  showShell(true); chrome(); tab = 'home'; render();
+  document.body.classList.remove('login'); fx.stop(); showShell(true); chrome(); tab = 'home'; render();
 }
 nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab));
 $('#me').onclick = () => go('profile');

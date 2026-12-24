@@ -9,10 +9,12 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#7a2e55">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Hind+Siliguri:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="login.css?v=4">
 </head>
 <body>
+<canvas id="fxCanvas" hidden></canvas>
 <div id="msg" hidden role="status"></div>
 <header id="top" hidden>
   <div class="hero">
@@ -35,7 +37,8 @@
 <button data-tab="home"><i>🏠</i>সারাংশ</button><button data-tab="list"><i>🧾</i>তালিকা</button><button data-tab="add" class="fab"><i>＋</i>যোগ</button><button data-tab="history"><i>🕘</i>হিস্টোরি</button><button data-tab="more"><i>⚙️</i>আরও</button>
 </nav>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="quotes.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="quotes.js?v=4"></script>
+<script src="fx.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
