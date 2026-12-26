@@ -73,3 +73,21 @@ body:not(.login) footer#foot::after{content:"";display:block;height:70px;margin-
 /* ছোট কার্ডে কোণের দাগ হালকা, যাতে লেখা পরিষ্কার থাকে */
 body:not(.login) :is(.card,.sum>div){background-image:radial-gradient(circle at 98% 2%,rgba(105,58,22,.22) 0%,transparent 22%),radial-gradient(circle at 1% 99%,rgba(124,72,28,.18) 0%,transparent 22%),radial-gradient(ellipse at 50% 50%,rgba(252,246,232,.95) 45%,rgba(238,222,188,.85) 100%)}
 body:not(.login) .card.sum{background-image:none}
+/* ---- লগইনের পর লোডিং: খাতার পাতা ওল্টানো ---- */
+#loader{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;
+  background:radial-gradient(ellipse at 50% 40%,rgba(56,36,24,.97),#0f0906 80%);font-family:'Tiro Bangla','Noto Serif Bengali',serif}
+#loader .book{position:relative;width:190px;height:124px;padding:8px;border-radius:12px;perspective:600px;
+  background:linear-gradient(145deg,#3c1e16,#24110c 50%,#1a0c08);border:1px solid #9e7b3c;box-shadow:0 30px 60px -16px #000}
+#loader .page,#loader .flip{position:absolute;top:8px;bottom:8px;width:calc(50% - 8px);
+  background:repeating-linear-gradient(transparent 0 13px,rgba(107,83,64,.3) 13px 14px),linear-gradient(160deg,#fcf7ea,#ebd9b4)}
+#loader .left{left:8px;border-radius:6px 0 0 6px}
+#loader .right,#loader .flip{left:50%;border-radius:0 6px 6px 0}
+#loader .flip{transform-origin:left center;animation:flip 1.4s ease-in-out infinite}
+#loader .f2{animation-delay:.7s}
+#loader .stamp{position:absolute;left:50%;bottom:-22px;width:46px;height:46px;margin-left:-23px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 32% 30%,#8c2a35,#4e121a 80%);color:#d9bc7c;font-size:21px;border:2px solid #9e7b3c;animation:stamp 1.4s ease-in-out infinite}
+#loader p{margin:0;color:#f6ecd4;font-size:18px}
+#loader p span{animation:dot 1.4s infinite}#loader p span:nth-child(2){animation-delay:.2s}#loader p span:nth-child(3){animation-delay:.4s}
+@keyframes flip{0%{transform:rotateY(0);opacity:1}85%{transform:rotateY(-178deg);opacity:1}100%{transform:rotateY(-180deg);opacity:0}}
+@keyframes stamp{50%{transform:scale(1.14)}}
+@keyframes dot{0%,100%{opacity:.2}50%{opacity:1}}

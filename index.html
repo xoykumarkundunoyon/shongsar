@@ -14,10 +14,14 @@
 <link rel="stylesheet" href="theme.css?v=7">
 <link rel="stylesheet" href="login.css?v=4">
 <link rel="stylesheet" href="mobile.css?v=1">
-<link rel="stylesheet" href="ledger.css?v=1">
+<link rel="stylesheet" href="ledger.css?v=2">
 </head>
 <body>
 <canvas id="fxCanvas" hidden></canvas>
+<div id="loader" hidden role="status">
+  <div class="book"><div class="page left"></div><div class="page right"></div><div class="flip"></div><div class="flip f2"></div><div class="stamp">♥</div></div>
+  <p>সংসারের খাতা খোলা হচ্ছে<span>.</span><span>.</span><span>.</span></p>
+</div>
 <div id="msg" hidden role="status"></div>
 <header id="top" hidden>
   <div class="hero">
@@ -44,6 +48,6 @@
 <script src="quotes.js?v=4"></script>
 <script src="fx.js?v=7"></script>
 <script src="loginquotes.js?v=1"></script>
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
