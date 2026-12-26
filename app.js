@@ -404,33 +404,33 @@ function authView(signup) {
   if (!signup) $('#forgot').onclick = e => { e.preventDefault(); $('#resetBox').classList.toggle('open'); };
   app.querySelectorAll('[data-fx]').forEach(x => x.onclick = () => fx.set(x.dataset.fx)); fx.set(fx.mode);
   app.querySelectorAll('[data-note]').forEach(b => b.onclick = () => b.dataset.note === 'invite' ? (authView(true), scrollTo(0, 0)) : toast(b.dataset.note));
-  // পাসওয়ার্ড ম্যানেজার ঘর পূরণ করে নিজে সাবমিট করলে লগইন হবে না; বাটন বা Enter লাগবে
+  // পাসওয়ার্ড ম্যানেজার নিজে সাবমিট বা Enter পাঠালেও লগইন হবে না; বাটনে চাপ দিতে হবে
   let meant = 0;
   const submitBtn = $('#a .pri');
   submitBtn.addEventListener('pointerdown', e => { if (e.isTrusted) meant = Date.now(); });
-  $('#a').addEventListener('keydown', e => { if (e.isTrusted && e.key === 'Enter') meant = Date.now(); });
+  submitBtn.addEventListener('keydown', e => { if (e.isTrusted && (e.key === 'Enter' || e.key === ' ')) meant = Date.now(); });
   $('#a').onsubmit = async e => {
     e.preventDefault(); const f = e.target, btn = submitBtn;
-    if (Date.now() - meant > 5000 && document.activeElement !== btn) return toast('লগইন করতে "' + btn.textContent + '" বাটনে চাপুন');
+    if (Date.now() - meant > 5000) return toast('লগইন করতে "' + btn.textContent + '" বাটনে চাপুন');
     meant = 0; btn.disabled = true; loader.show();
     const email = f.email.value.trim(), password = f.password.value;
     try {
       if (signup) {
         const res = await fetch(URL_ + '/functions/v1/register', {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify({name:f.nm.value, email, password, code:f.code.value})});
-        const out = await res.json(); if (!res.ok) { loader.hide(); return toast(out.error || 'সমস্যা হয়েছে'); }
+        const out = await res.json(); if (!res.ok) { loader.hide(true); return toast(out.error || 'সমস্যা হয়েছে'); }
       }
       const {error} = await db.auth.signInWithPassword({email, password});
-      if (error) { loader.hide(); toast('ইমেইল বা পাসওয়ার্ড ভুল, অথবা সংযোগে সমস্যা'); }
-    } catch (err) { loader.hide(); toast('ইন্টারনেট সংযোগ দেখুন'); }
+      if (error) { loader.hide(true); toast('ইমেইল বা পাসওয়ার্ড ভুল, অথবা সংযোগে সমস্যা'); }
+    } catch (err) { loader.hide(true); toast('ইন্টারনেট সংযোগ দেখুন'); }
     finally { btn.disabled = false; }
   };
 }
 
-// "খাতা খোলা হচ্ছে" অ্যানিমেশন; অন্তত ১.৪ সেকেন্ড দেখা যায়
+// "খাতা খোলা হচ্ছে" অ্যানিমেশন; অন্তত ৬.৫ সেকেন্ড দেখা যায়
 const loader = {
   since: 0, timer: 0,
   show() { clearTimeout(this.timer); this.since = Date.now(); $('#loader').hidden = false; },
-  hide() { clearTimeout(this.timer); this.timer = setTimeout(() => $('#loader').hidden = true, Math.max(0, 1400 - (Date.now() - this.since))); }
+  hide(now) { clearTimeout(this.timer); this.timer = setTimeout(() => $('#loader').hidden = true, now ? 0 : Math.max(0, 6500 - (Date.now() - this.since))); }
 };
 
 async function start(session) {
@@ -447,9 +447,21 @@ nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab))
 $('#me').onclick = () => go('profile');
 // setTimeout: calling supabase inside this callback directly can deadlock
 db.auth.onAuthStateChange((_, session) => setTimeout(() => start(session), 0));
+// অন্য ট্যাবে বা অ্যাপে গেলে লগআউট। রিফ্রেশ আর ছবি বাছাইয়ে হবে না; নোটিফিকেশন চালুই থাকে।
+let pickedAt = 0, left = false, unloading = false;
+document.addEventListener('click', e => { if (e.target.id === 'photo') pickedAt = Date.now(); }, true);
+addEventListener('pagehide', () => unloading = true);
+addEventListener('pageshow', e => { unloading = false; if (e.persisted && left) location.reload(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { if (left) location.reload(); return; }
+  if (!user || unloading || Date.now() - pickedAt < 3000) return;
+  left = true; db.auth.stopAutoRefresh?.(); app.style.visibility = 'hidden';
+  try { Object.keys(sessionStorage).filter(k => k.includes('-auth-token')).forEach(k => sessionStorage.removeItem(k)); } catch (e) {}
+});
+
 // pick up the partner's new entries when the app is reopened
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !user || tab === 'add' || tab === 'more' || tab === 'profile') return;
+  if (document.hidden || left || !user || tab === 'add' || tab === 'more' || tab === 'profile') return;
   await loadMembers(); chrome(); render();
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
