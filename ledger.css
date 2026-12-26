@@ -96,3 +96,10 @@ body:not(.login) .card.sum{background-image:none}
 @keyframes dot{0%,100%{opacity:.2}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#loader i{clip-path:none}#loader .pen{display:none}}
 #loader .page{text-align:left}
+/* লোডিংয়ের লেখার জন্য Galada ফন্ট (SIL Open Font License) */
+@font-face{font-family:'Galada';src:url('galada.woff2') format('woff2');font-display:swap}
+#loader i{font-family:'Galada','Tiro Bangla',serif;font-style:normal;font-size:18px;line-height:30px;color:#4e121a}
+/* টানা অক্ষরের বাড়তি অংশ যেন কেটে না যায় */
+#loader i{clip-path:inset(-6px 100% -6px -6px)}
+@keyframes write{to{clip-path:inset(-6px -8px -6px -6px)}}
+@media(prefers-reduced-motion:reduce){#loader i{clip-path:none}}
