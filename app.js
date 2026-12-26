@@ -1,7 +1,10 @@
 const URL_ = 'https://wxksegisxdhynenzqonw.supabase.co';
 // Publishable key: safe to be public. Data is protected by row level security.
 const KEY = 'sb_publishable_DqM0rO_q8ZwLuVLuWhvG6w_0booaY-k';
-const db = supabase.createClient(URL_, KEY);
+// লগইন কোথাও সেভ হয় না: অ্যাপ বন্ধ করলে বা রিলোড করলে আবার পাসওয়ার্ড লাগবে
+const db = supabase.createClient(URL_, KEY, {auth: {persistSession: false}});
+// আগে সেভ হয়ে থাকা লগইন মুছে ফেলা
+try { Object.keys(localStorage).filter(k => k.startsWith('sb-') && k.includes('-auth-token')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 const CATS = {
   expense: ['বাজার','বাসা ভাড়া','বিদ্যুৎ/গ্যাস/পানি','মোবাইল/ইন্টারনেট','যাতায়াত','চিকিৎসা','পড়াশোনা','পোশাক','ঋণ/কিস্তি','সঞ্চয়','উৎসব/উপহার','বিনোদন','অন্যান্য'],
   income: ['বেতন','ব্যবসা','ভাড়া আয়','বোনাস','উপহার','অন্যান্য']
@@ -428,9 +431,20 @@ nav.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.tab))
 $('#me').onclick = () => go('profile');
 // setTimeout: calling supabase inside this callback directly can deadlock
 db.auth.onAuthStateChange((_, session) => setTimeout(() => start(session), 0));
+// অ্যাপ থেকে বের হলেই লগআউট (ছবি বাছাইয়ের জানালা বাদে)। নোটিফিকেশন চালুই থাকে।
+let pickedAt = 0, left = false;
+document.addEventListener('click', e => { if (e.target.id === 'photo') pickedAt = Date.now(); }, true);
+document.addEventListener('visibilitychange', () => {
+  if (!user) return;
+  if (document.hidden && Date.now() - pickedAt > 3000) { left = true; app.style.visibility = 'hidden'; }
+  else if (!document.hidden && left) location.reload();
+});
+// ব্যাক বাটনে পুরনো পেজ ফিরে এলেও লগইন চাইবে
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+
 // pick up the partner's new entries when the app is reopened
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden || !user || tab === 'add' || tab === 'more' || tab === 'profile') return;
+  if (document.hidden || left || !user || tab === 'add' || tab === 'more' || tab === 'profile') return;
   await loadMembers(); chrome(); render();
 });
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
