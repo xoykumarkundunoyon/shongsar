@@ -95,3 +95,4 @@ body:not(.login) .card.sum{background-image:none}
 @keyframes stamp{50%{transform:scale(1.14)}}
 @keyframes dot{0%,100%{opacity:.2}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){#loader i{clip-path:none}#loader .pen{display:none}}
+#loader .page{text-align:left}
