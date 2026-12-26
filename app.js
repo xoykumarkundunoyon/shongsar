@@ -426,11 +426,11 @@ function authView(signup) {
   };
 }
 
-// "খাতা খোলা হচ্ছে" অ্যানিমেশন; অন্তত ৬.৫ সেকেন্ড দেখা যায়
+// "খাতা খোলা হচ্ছে" অ্যানিমেশন; অন্তত ১০ সেকেন্ড দেখা যায়
 const loader = {
   since: 0, timer: 0,
   show() { clearTimeout(this.timer); this.since = Date.now(); $('#loader').hidden = false; },
-  hide(now) { clearTimeout(this.timer); this.timer = setTimeout(() => $('#loader').hidden = true, now ? 0 : Math.max(0, 6500 - (Date.now() - this.since))); }
+  hide(now) { clearTimeout(this.timer); this.timer = setTimeout(() => $('#loader').hidden = true, now ? 0 : Math.max(0, 10000 - (Date.now() - this.since))); }
 };
 
 async function start(session) {
